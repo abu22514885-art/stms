@@ -2,6 +2,8 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { API_URL } from './config';
+import { AuditRow, ExpenseRow, FinAccount, FinanceReportKind, FinanceReportQuery, FinanceStatus, FinanceSummary, JournalEntryView, PurchaseRow, ReturnRow, SaleLookup, SupplierPaymentRow, SupplierRow, TaxSettings } from './finance.models';
+import { EmployeeDetail, EmployeeFilter, EmployeeList, EmployeeSaleRow } from './employee.models';
 import {
   AdminDashboard, Paged, CompanyInfo, CompanySettings, CreateSaleRequest, CreateSaleResponse, LoanReminder, LoanRow, LoanStatement,
   PasswordResetRequestItem, PaymentMethod, PaymentRequest, Period, Product, ProductCreateInput, ProductInput, ReportDoc, Sale, SalespersonDashboard,
@@ -82,6 +84,91 @@ export class ApiService {
   }
   sales(filter: { from?: string; to?: string; status?: string; salespersonId?: string; isLoan?: boolean; page: number; pageSize: number }): Observable<Paged<SaleSummary>> {
     return this.http.get<Paged<SaleSummary>>(this.url('/api/sales'), { params: params(filter) });
+  }
+  employees(f: EmployeeFilter): Observable<EmployeeList> {
+    return this.http.get<EmployeeList>(this.url('/api/employees'), { params: params({ ...f }) });
+  }
+  employee(id: string, f: EmployeeFilter): Observable<EmployeeDetail> {
+    return this.http.get<EmployeeDetail>(this.url(`/api/employees/${id}`), { params: params({ ...f }) });
+  }
+  employeeSales(id: string, f: EmployeeFilter, page: number, pageSize: number): Observable<Paged<EmployeeSaleRow>> {
+    return this.http.get<Paged<EmployeeSaleRow>>(this.url(`/api/employees/${id}/sales`), { params: params({ ...f, page, pageSize }) });
+  }
+  createEmployee(body: { fullName: string; username: string; password: string }): Observable<unknown> {
+    return this.http.post(this.url('/api/employees'), body);
+  }
+  updateEmployee(id: string, body: { fullName: string; username: string }): Observable<unknown> {
+    return this.http.put(this.url(`/api/employees/${id}`), body);
+  }
+  resetEmployeePassword(id: string, newPassword: string): Observable<unknown> {
+    return this.http.post(this.url(`/api/employees/${id}/reset-password`), { newPassword });
+  }
+  // ---- finance
+  financeStatus(): Observable<FinanceStatus> { return this.http.get<FinanceStatus>(this.url('/api/finance/status')); }
+  financeSetupSuggestion(date: string): Observable<{ date: string; inventory: number; receivable: number }> {
+    return this.http.get<{ date: string; inventory: number; receivable: number }>(this.url('/api/finance/setup'), { params: params({ date }) });
+  }
+  financeSetup(body: { startDate: string; cash: number; bank: number; receivable: number; inventory: number; payable: number }): Observable<unknown> {
+    return this.http.post(this.url('/api/finance/setup'), body);
+  }
+  financeSummary(q: { from?: string; to?: string }): Observable<FinanceSummary> {
+    return this.http.get<FinanceSummary>(this.url('/api/finance/summary'), { params: params({ ...q }) });
+  }
+  financeAccounts(type?: string): Observable<FinAccount[]> {
+    return this.http.get<FinAccount[]>(this.url('/api/finance/accounts'), { params: params({ type }) });
+  }
+  addExpenseAccount(code: string, name: string): Observable<unknown> { return this.http.post(this.url('/api/finance/accounts'), { code, name }); }
+  financeReport(kind: FinanceReportKind, q: FinanceReportQuery): Observable<ReportDoc> {
+    return this.http.get<ReportDoc>(this.url(`/api/finance/reports/${kind}`), { params: params({ ...q }) });
+  }
+  financeReportPdf(kind: FinanceReportKind, q: FinanceReportQuery): Observable<Blob> {
+    return this.http.get(this.url(`/api/finance/reports/${kind}`), { params: params({ ...q, format: 'pdf' }), responseType: 'blob' });
+  }
+  journal(q: { from?: string; to?: string; source?: string; q?: string; page: number; pageSize: number }): Observable<Paged<JournalEntryView>> {
+    return this.http.get<Paged<JournalEntryView>>(this.url('/api/finance/journal'), { params: params({ ...q }) });
+  }
+  manualEntry(body: { date: string; memo: string; lines: { accountCode: string; debit: number; credit: number; memo?: string }[] }): Observable<unknown> {
+    return this.http.post(this.url('/api/finance/journal'), body);
+  }
+  reverseEntry(id: string, reason: string): Observable<unknown> { return this.http.post(this.url(`/api/finance/journal/${id}/reverse`), { reason }); }
+  expenses(q: { from?: string; to?: string; page: number; pageSize: number }): Observable<Paged<ExpenseRow>> {
+    return this.http.get<Paged<ExpenseRow>>(this.url('/api/finance/expenses'), { params: params({ ...q }) });
+  }
+  addExpense(body: { date: string; accountCode: string; amount: number; vatAmount: number; payee: string; description: string; method: string; reference: string }): Observable<unknown> {
+    return this.http.post(this.url('/api/finance/expenses'), body);
+  }
+  voidExpense(id: string, reason: string): Observable<unknown> { return this.http.post(this.url(`/api/finance/expenses/${id}/void`), { reason }); }
+  suppliers(): Observable<SupplierRow[]> { return this.http.get<SupplierRow[]>(this.url('/api/finance/suppliers')); }
+  addSupplier(b: { name: string; phone: string; tin: string; address: string }): Observable<unknown> { return this.http.post(this.url('/api/finance/suppliers'), b); }
+  updateSupplier(id: string, b: { name: string; phone: string; tin: string; address: string }): Observable<unknown> { return this.http.put(this.url(`/api/finance/suppliers/${id}`), b); }
+  purchases(q: { supplierId?: string; from?: string; to?: string; page: number; pageSize: number }): Observable<Paged<PurchaseRow>> {
+    return this.http.get<Paged<PurchaseRow>>(this.url('/api/finance/purchases'), { params: params({ ...q }) });
+  }
+  addPurchase(b: { supplierId: string; date: string; invoiceRef: string; vatAmount: number; notes: string; items: { productId: string; quantity: number; unitCost: number }[] }): Observable<unknown> {
+    return this.http.post(this.url('/api/finance/purchases'), b);
+  }
+  voidPurchase(id: string, reason: string): Observable<unknown> { return this.http.post(this.url(`/api/finance/purchases/${id}/void`), { reason }); }
+  supplierPayments(q: { supplierId?: string; page: number; pageSize: number }): Observable<Paged<SupplierPaymentRow>> {
+    return this.http.get<Paged<SupplierPaymentRow>>(this.url('/api/finance/supplier-payments'), { params: params({ ...q }) });
+  }
+  addSupplierPayment(b: { supplierId: string; purchaseId?: string; date: string; amount: number; method: string; reference: string }): Observable<unknown> {
+    return this.http.post(this.url('/api/finance/supplier-payments'), b);
+  }
+  voidSupplierPayment(id: string, reason: string): Observable<unknown> { return this.http.post(this.url(`/api/finance/supplier-payments/${id}/void`), { reason }); }
+  returns(q: { from?: string; to?: string; page: number; pageSize: number }): Observable<Paged<ReturnRow>> {
+    return this.http.get<Paged<ReturnRow>>(this.url('/api/finance/returns'), { params: params({ ...q }) });
+  }
+  saleLookup(invoice: string): Observable<SaleLookup> { return this.http.get<SaleLookup>(this.url('/api/finance/sale-lookup'), { params: params({ invoice }) }); }
+  addReturn(b: { saleId: string; items: { saleItemId: string; quantity: number }[]; reason: string; refundMethod: string; reference: string; restock: boolean }): Observable<unknown> {
+    return this.http.post(this.url('/api/finance/returns'), b);
+  }
+  cancelSale(id: string, reason: string): Observable<unknown> { return this.http.post(this.url(`/api/finance/sales/${id}/cancel`), { reason }); }
+  taxSettings(): Observable<TaxSettings> { return this.http.get<TaxSettings>(this.url('/api/finance/tax-settings')); }
+  saveTaxSettings(b: { vatRegistered: string; vatNumber: string; taxpayerName: string; filingFrequency: string; vatThreshold: number | null; fiscalYearStart: string }): Observable<unknown> {
+    return this.http.put(this.url('/api/finance/tax-settings'), b);
+  }
+  audit(q: { from?: string; to?: string; entityType?: string; page: number; pageSize: number }): Observable<Paged<AuditRow>> {
+    return this.http.get<Paged<AuditRow>>(this.url('/api/finance/audit'), { params: params({ ...q }) });
   }
   accountMe(): Observable<{ id: string; fullName: string; username: string; role: string }> {
     return this.http.get<{ id: string; fullName: string; username: string; role: string }>(this.url('/api/account/me'));
