@@ -1,3 +1,4 @@
+import { FinanceComponent } from './pages/finance/finance.component';
 import { Routes } from '@angular/router';
 import { adminGuard, authGuard } from './core/guards';
 import { ShellComponent } from './layout/shell.component';
@@ -12,6 +13,7 @@ import { ReportsComponent } from './pages/reports.component';
 import { UsersComponent } from './pages/users.component';
 import { SettingsComponent } from './pages/settings.component';
 import { AccountComponent } from './pages/account.component';
+import { EmployeesComponent } from './pages/employees.component';
 
 export const routes: Routes = [
   { path: 'login', component: LoginComponent },
@@ -30,6 +32,8 @@ export const routes: Routes = [
       { path: 'users', component: UsersComponent, canActivate: [adminGuard] },
       { path: 'settings', component: SettingsComponent, canActivate: [adminGuard] },
       { path: 'account', component: AccountComponent },
+      { path: 'finance', component: FinanceComponent, canActivate: [adminGuard] },
+      { path: 'employees', component: EmployeesComponent, canActivate: [adminGuard] },
       { path: '', pathMatch: 'full', redirectTo: 'dashboard' }
     ]
   },
