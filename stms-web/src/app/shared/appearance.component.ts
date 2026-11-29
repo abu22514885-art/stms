@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { ACCENTS, FONTS, FontSize, ThemeMode, ThemeService } from '../core/theme.service';
+import { ACCENTS, BACKGROUNDS, FONTS, FontSize, ThemeMode, ThemeService } from '../core/theme.service';
 import { TPipe } from '../core/t.pipe';
 
 // Theme, accent colour, font and text size. Used in Settings and on "My account".
@@ -15,6 +15,8 @@ import { TPipe } from '../core/t.pipe';
     .swatches { display: flex; flex-wrap: wrap; gap: 10px; }
     .sw { width: 34px; height: 34px; border-radius: 50%; border: 3px solid transparent; cursor: pointer; padding: 0; }
     .sw.on { border-color: var(--text); }
+    .sw.bg { border-radius: 8px; border: 2px solid var(--border); }
+    .sw.bg.on { border-color: var(--text); }
     .row { margin-bottom: 16px; }
     .row > label { display: block; font-weight: 600; margin-bottom: 6px; }
     .preview { border: 1px dashed var(--border); border-radius: 8px; padding: 12px; margin: 4px 0 14px; }
@@ -30,6 +32,17 @@ import { TPipe } from '../core/t.pipe';
         <div class="seg">
           @for (m of modes; track m.id) {
             <button type="button" [class.on]="theme.prefs().mode === m.id" (click)="theme.set({ mode: m.id })">{{ m.name | t }}</button>
+          }
+        </div>
+      </div>
+
+      <div class="row">
+        <label>{{ 'Background' | t }}</label>
+        <div class="swatches">
+          @for (b of backgrounds; track b.id) {
+            <button type="button" class="sw bg" [class.on]="theme.prefs().background === b.id"
+                    [style.background]="'linear-gradient(135deg, ' + b.swatch[0] + ' 50%, ' + b.swatch[1] + ' 50%)'"
+                    [title]="b.name | t" [attr.aria-label]="b.name" (click)="theme.set({ background: b.id })"></button>
           }
         </div>
       </div>
@@ -76,6 +89,7 @@ import { TPipe } from '../core/t.pipe';
 export class AppearanceComponent {
   readonly theme = inject(ThemeService);
   readonly accents = ACCENTS;
+  readonly backgrounds = BACKGROUNDS;
   readonly fonts = FONTS;
   readonly modes: { id: ThemeMode; name: string }[] = [
     { id: 'system', name: 'System' }, { id: 'light', name: 'Light' }, { id: 'dark', name: 'Dark' }
