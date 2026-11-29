@@ -4,7 +4,7 @@ import { AuthService } from './auth.service';
 
 export type ThemeMode = 'system' | 'light' | 'dark';
 export type FontSize = 'small' | 'normal' | 'large' | 'xlarge';
-export interface ThemePrefs { mode: ThemeMode; accent: string; font: string; size: FontSize; }
+export interface ThemePrefs { mode: ThemeMode; accent: string; background: string; font: string; size: FontSize; }
 
 // light = colour on light backgrounds, dark = lighter version used in dark mode
 export const ACCENTS = [
@@ -16,6 +16,29 @@ export const ACCENTS = [
   { id: 'orange', name: 'Orange', light: '#c2570c', dark: '#f0a259' },
   { id: 'slate', name: 'Slate', light: '#475569', dark: '#a9b8cc' }
 ];
+
+// Whole-page colour schemes (page background, cards, text, borders, sidebar). 'default' keeps the built-in look.
+// v = [bg, surface, text, muted, border, side, sideText, sideMuted, surfaceSoft]
+type Pal = [string, string, string, string, string, string, string, string, string];
+export const BACKGROUNDS: { id: string; name: string; light: Pal | null; dark: Pal | null; swatch: [string, string] }[] = [
+  { id: 'default', name: 'Default', light: null, dark: null, swatch: ['#f1f5f2', '#15382f'] },
+  { id: 'ocean', name: 'Ocean', swatch: ['#eef3f8', '#17324d'],
+    light: ['#eef3f8', '#ffffff', '#14222e', '#66788a', '#d6e0ea', '#17324d', '#dbe7f3', '#9fb5ca', '#f4f8fc'],
+    dark: ['#0f1923', '#182632', '#e8eff5', '#9fb1c1', '#2c3e4d', '#0b141c', '#e1ebf3', '#8ea4b8', '#1e2f3d'] },
+  { id: 'warm', name: 'Warm', swatch: ['#f7f1e8', '#3b2a1f'],
+    light: ['#f7f1e8', '#fffdf8', '#2b2118', '#85766a', '#e6dccd', '#3b2a1f', '#f0e4d6', '#bfa994', '#fbf7f0'],
+    dark: ['#1a1511', '#262019', '#f3ebe1', '#b3a496', '#3d342a', '#120e0b', '#efe3d4', '#a8957f', '#2e271f'] },
+  { id: 'graphite', name: 'Graphite', swatch: ['#f1f2f4', '#24272d'],
+    light: ['#f1f2f4', '#ffffff', '#1c1f24', '#6b7280', '#dcdfe4', '#24272d', '#e4e6ea', '#a0a5ae', '#f6f7f9'],
+    dark: ['#131416', '#1d1f22', '#eceef1', '#a3a8b0', '#34373c', '#0c0d0f', '#e4e6ea', '#9096a0', '#25272b'] },
+  { id: 'lavender', name: 'Lavender', swatch: ['#f3f0fa', '#2f2650'],
+    light: ['#f3f0fa', '#ffffff', '#231c33', '#7a7190', '#e0daf0', '#2f2650', '#e6e0f5', '#aea4cc', '#f8f6fd'],
+    dark: ['#17132a', '#211b38', '#efeafa', '#b0a7cc', '#3a3158', '#0f0b20', '#e6e0f5', '#9d92bf', '#292246'] },
+  { id: 'rose', name: 'Rose', swatch: ['#fbf0f2', '#4a1f2c'],
+    light: ['#fbf0f2', '#ffffff', '#2d1a1f', '#8a6f76', '#efd9de', '#4a1f2c', '#f6e1e6', '#c9a0ab', '#fdf6f7'],
+    dark: ['#1d1215', '#2a1b20', '#f6eaed', '#bfa2aa', '#46303a', '#140b0e', '#f3dde2', '#b08e98', '#32212a'] }
+];
+const PAL_VARS = ['--bg', '--surface', '--text', '--muted', '--border', '--side', '--side-text', '--side-muted', '--surface-soft'];
 
 const FALLBACK = '"Noto Sans Ethiopic", "Nirmala UI", "Segoe UI", system-ui, -apple-system, Arial, sans-serif';
 const SERIF_FALLBACK = '"Noto Sans Ethiopic", "Nirmala UI", Georgia, "Times New Roman", serif';
@@ -33,7 +56,7 @@ export const FONTS = [
 
 const SIZES: Record<FontSize, string> = { small: '13px', normal: '', large: '16px', xlarge: '18px' };
 const KEY = 'stms.theme';
-export const DEFAULT_PREFS: ThemePrefs = { mode: 'system', accent: 'green', font: 'system', size: 'normal' };
+export const DEFAULT_PREFS: ThemePrefs = { mode: 'system', accent: 'green', background: 'default', font: 'system', size: 'normal' };
 
 function readLocal(): ThemePrefs {
   try {
@@ -44,9 +67,13 @@ function readLocal(): ThemePrefs {
 
 function sanitize(p: Partial<ThemePrefs> | null | undefined): ThemePrefs {
   const x = p ?? {};
+  // The server stores accent and background together in its accent field, e.g. "blue-ocean".
+  const [accentId, wireBg] = String(x.accent ?? 'green').split('-');
+  const bgId = x.background ?? wireBg ?? 'default';
   return {
     mode: x.mode === 'light' || x.mode === 'dark' ? x.mode : 'system',
-    accent: ACCENTS.some(a => a.id === x.accent) ? (x.accent as string) : 'green',
+    accent: ACCENTS.some(a => a.id === accentId) ? accentId : 'green',
+    background: BACKGROUNDS.some(b => b.id === bgId) ? bgId : 'default',
     font: FONTS.some(f => f.id === x.font) ? (x.font as string) : 'system',
     size: x.size === 'small' || x.size === 'large' || x.size === 'xlarge' ? x.size : 'normal'
   };
@@ -105,7 +132,12 @@ export class ThemeService {
   private pushSoon(): void {
     if (!this.auth.user()) return;
     clearTimeout(this.saveTimer);
-    this.saveTimer = setTimeout(() => this.api.savePreferences(this.prefs()).subscribe({ error: () => {} }), 600);
+    this.saveTimer = setTimeout(() => this.api.savePreferences(this.wire()).subscribe({ error: () => {} }), 600);
+  }
+
+  private wire(): { mode: string; accent: string; font: string; size: string } {
+    const p = this.prefs();
+    return { mode: p.mode, accent: p.background === 'default' ? p.accent : `${p.accent}-${p.background}`, font: p.font, size: p.size };
   }
 
   private saveLocal(): void {
@@ -127,6 +159,10 @@ export class ThemeService {
       root.style.setProperty('--primary', color);
       root.style.setProperty('--primary-text', this.readableOn(color));
     }
+
+    const bg = BACKGROUNDS.find(b => b.id === p.background) ?? BACKGROUNDS[0];
+    const pal = this.isDark() ? bg.dark : bg.light;
+    PAL_VARS.forEach((v, i) => { if (pal) root.style.setProperty(v, pal[i]); else root.style.removeProperty(v); });
 
     const font = FONTS.find(f => f.id === p.font) ?? FONTS[0];
     if (font.id === 'system') {
