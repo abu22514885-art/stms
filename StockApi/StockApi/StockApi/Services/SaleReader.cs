@@ -18,7 +18,7 @@ public class SaleReader(AppDbContext db)
     // Screenshot paths are only given to the admin
     public async Task<SaleDto?> GetAsync(Guid id, bool admin)
     {
-        var s = await db.Sales.AsNoTracking().AsSplitQuery()
+        var s = await db.Sales.IgnoreQueryFilters().AsNoTracking().AsSplitQuery()
             .Include(x => x.Items)
             .Include(x => x.Payments).ThenInclude(p => p.PaymentMethod)
             .Include(x => x.Payments).ThenInclude(p => p.PaymentProvider)

@@ -107,5 +107,7 @@ public class StockMovement
     public Guid? SaleId { get; set; }
     public Guid? SaleItemId { get; set; }
     public Guid? UserId { get; set; }
+    public Guid? PurchaseId { get; set; }          // stock that came from (or was taken back by) a purchase
+    public decimal? UnitCost { get; set; }          // cost per unit at the time (the database fills it when empty)
     public DateTime CreatedAt { get; set; }
 }

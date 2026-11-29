@@ -24,6 +24,17 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<PasswordResetTicket> PasswordResetTickets => Set<PasswordResetTicket>();
     public DbSet<PushSubscription> PushSubscriptions => Set<PushSubscription>();
     public DbSet<UserPreference> UserPreferences => Set<UserPreference>();
+    public DbSet<SaleReturn> SaleReturns => Set<SaleReturn>();
+    public DbSet<SaleReturnItem> SaleReturnItems => Set<SaleReturnItem>();
+    public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
+    public DbSet<Account> Accounts => Set<Account>();
+    public DbSet<JournalEntry> JournalEntries => Set<JournalEntry>();
+    public DbSet<JournalLine> JournalLines => Set<JournalLine>();
+    public DbSet<Supplier> Suppliers => Set<Supplier>();
+    public DbSet<Purchase> Purchases => Set<Purchase>();
+    public DbSet<PurchaseItem> PurchaseItems => Set<PurchaseItem>();
+    public DbSet<SupplierPayment> SupplierPayments => Set<SupplierPayment>();
+    public DbSet<Expense> Expenses => Set<Expense>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -37,7 +48,22 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 
         // Relationships (tells EF the insert order: sale first, then items/payments/movements)
         b.Entity<Sale>().HasMany(s => s.Items).WithOne().HasForeignKey(i => i.SaleId);
-        b.Entity<Sale>().HasMany(s => s.Payments).WithOne().HasForeignKey(p => p.SaleId);
+        b.Entity<Sale>().HasMany(s => s.Payments).WithOne(p => p.Sale).HasForeignKey(p => p.SaleId);
+        // A cancelled sale (and its payments) disappears from every total, list and report automatically.
+        // Code that must still see it (employee history, the sale screen) calls IgnoreQueryFilters().
+        b.Entity<Sale>().HasQueryFilter(s => s.CancelledAt == null);
+        b.Entity<Payment>().HasQueryFilter(p => p.Sale!.CancelledAt == null);
+
+        // Accounting
+        b.Entity<JournalEntry>().HasMany(e => e.Lines).WithOne().HasForeignKey(l => l.EntryId);
+        b.Entity<JournalEntry>().Property(e => e.EntryNo).HasDefaultValueSql("nextval('journal_seq')").ValueGeneratedOnAdd();
+        b.Entity<JournalLine>().HasOne(l => l.Account).WithMany().HasForeignKey(l => l.AccountId);
+        b.Entity<Purchase>().HasMany(x => x.Items).WithOne().HasForeignKey(i => i.PurchaseId);
+        b.Entity<Purchase>().HasOne(x => x.Supplier).WithMany().HasForeignKey(x => x.SupplierId);
+        b.Entity<PurchaseItem>().HasOne(i => i.Product).WithMany().HasForeignKey(i => i.ProductId);
+        b.Entity<Expense>().HasOne(x => x.Account).WithMany().HasForeignKey(x => x.AccountId);
+        b.Entity<SaleReturn>().HasMany(r => r.Items).WithOne().HasForeignKey(i => i.ReturnId);
+        b.Entity<StockMovement>().HasOne<Purchase>().WithMany().HasForeignKey(m => m.PurchaseId);
         b.Entity<Sale>().HasOne(s => s.Salesperson).WithMany().HasForeignKey(s => s.SalespersonId);
         b.Entity<Sale>().HasOne(s => s.Customer).WithMany().HasForeignKey(s => s.CustomerId);
         b.Entity<Sale>().HasOne<SalesSession>().WithMany().HasForeignKey(s => s.SessionId);

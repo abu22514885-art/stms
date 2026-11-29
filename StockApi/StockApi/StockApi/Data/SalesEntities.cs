@@ -44,6 +44,9 @@ public class Sale
     public string? BuyerName { get; set; }         // name printed on the invoice (also for cash sales)
     public string? BuyerTin { get; set; }          // buyer's TIN, optional (10 digits)
     public DateOnly? DueDate { get; set; }          // loans only: sale date + 15 days
+    public DateTime? CancelledAt { get; set; }      // set = cancelled: never counted in completed sales totals
+    public Guid? CancelledBy { get; set; }
+    public string? CancelReason { get; set; }
     public DateTime CreatedAt { get; set; }
     public List<SaleItem> Items { get; set; } = new();
     public List<Payment> Payments { get; set; } = new();
@@ -67,6 +70,7 @@ public class Payment
 {
     public Guid Id { get; set; }
     public Guid SaleId { get; set; }
+    public Sale? Sale { get; set; }
     public int PaymentMethodId { get; set; }
     public PaymentMethod? PaymentMethod { get; set; }
     public int? PaymentProviderId { get; set; }
