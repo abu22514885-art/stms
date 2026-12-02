@@ -14,7 +14,15 @@ export const ACCENTS = [
   { id: 'purple', name: 'Purple', light: '#7c3aed', dark: '#b69cff' },
   { id: 'rose', name: 'Rose', light: '#be185d', dark: '#f08ab4' },
   { id: 'orange', name: 'Orange', light: '#c2570c', dark: '#f0a259' },
-  { id: 'slate', name: 'Slate', light: '#475569', dark: '#a9b8cc' }
+  { id: 'slate', name: 'Slate', light: '#475569', dark: '#a9b8cc' },
+  { id: 'indigo', name: 'Indigo', light: '#4338ca', dark: '#9ba4ff' },
+  { id: 'sky', name: 'Sky', light: '#0369a1', dark: '#6cc4ee' },
+  { id: 'cyan', name: 'Cyan', light: '#0e7490', dark: '#5ccfe6' },
+  { id: 'lime', name: 'Lime', light: '#4d7c0f', dark: '#b3e35f' },
+  { id: 'amber', name: 'Amber', light: '#b45309', dark: '#f5c04d' },
+  { id: 'red', name: 'Red', light: '#b91c1c', dark: '#f58a85' },
+  { id: 'pink', name: 'Pink', light: '#c026d3', dark: '#e9a0f4' },
+  { id: 'brown', name: 'Brown', light: '#7c4a2d', dark: '#d2a47f' }
 ];
 
 // Whole-page colour schemes (page background, cards, text, borders, sidebar). 'default' keeps the built-in look.
@@ -34,6 +42,18 @@ export const BACKGROUNDS: { id: string; name: string; light: Pal | null; dark: P
   { id: 'lavender', name: 'Lavender', swatch: ['#f3f0fa', '#2f2650'],
     light: ['#f3f0fa', '#ffffff', '#231c33', '#7a7190', '#e0daf0', '#2f2650', '#e6e0f5', '#aea4cc', '#f8f6fd'],
     dark: ['#17132a', '#211b38', '#efeafa', '#b0a7cc', '#3a3158', '#0f0b20', '#e6e0f5', '#9d92bf', '#292246'] },
+  { id: 'mint', name: 'Mint', swatch: ['#eaf6f1', '#12403a'],
+    light: ['#eaf6f1', '#ffffff', '#122621', '#5f7d74', '#cfe6dc', '#12403a', '#d7efe6', '#97c2b4', '#f2faf6'],
+    dark: ['#0e1d19', '#16292a', '#e6f4ee', '#94b5aa', '#27433f', '#0a1614', '#dcf0e7', '#85ab9e', '#1c3330'] },
+  { id: 'sky', name: 'Sky', swatch: ['#e9f4fb', '#0f3a5a'],
+    light: ['#e9f4fb', '#ffffff', '#0f2230', '#5d7b91', '#cfe2ef', '#0f3a5a', '#d6e9f6', '#93b8d2', '#f2f8fc'],
+    dark: ['#0c1a25', '#132636', '#e5f1fa', '#92b0c4', '#233e55', '#08121b', '#d9ebf7', '#82a4bd', '#193044'] },
+  { id: 'sand', name: 'Sand', swatch: ['#f4efe4', '#4a4033'],
+    light: ['#f4efe4', '#fffdf7', '#262219', '#7d7565', '#e2dac6', '#4a4033', '#eee6d3', '#b9ad92', '#f9f5ec'],
+    dark: ['#1b1912', '#26231a', '#f0ead9', '#aea58f', '#3d382b', '#12100b', '#ebe2cb', '#a39a82', '#2d2a1f'] },
+  { id: 'midnight', name: 'Midnight', swatch: ['#e9ebf6', '#0f1535'],
+    light: ['#e9ebf6', '#ffffff', '#151a33', '#666d8f', '#d3d7ea', '#0f1535', '#dde1f4', '#9aa2cf', '#f2f3fa'],
+    dark: ['#0a0d1f', '#111633', '#e6e9fa', '#98a0cb', '#232a52', '#060814', '#dde1f4', '#8890bb', '#171d40'] },
   { id: 'rose', name: 'Rose', swatch: ['#fbf0f2', '#4a1f2c'],
     light: ['#fbf0f2', '#ffffff', '#2d1a1f', '#8a6f76', '#efd9de', '#4a1f2c', '#f6e1e6', '#c9a0ab', '#fdf6f7'],
     dark: ['#1d1215', '#2a1b20', '#f6eaed', '#bfa2aa', '#46303a', '#140b0e', '#f3dde2', '#b08e98', '#32212a'] }
@@ -51,7 +71,17 @@ export const FONTS = [
   { id: 'open-sans', name: 'Open Sans', google: 'Open+Sans:wght@400;600;700', stack: `"Open Sans", ${FALLBACK}` },
   { id: 'source-sans', name: 'Source Sans 3', google: 'Source+Sans+3:wght@400;600;700', stack: `"Source Sans 3", ${FALLBACK}` },
   { id: 'noto-sans', name: 'Noto Sans', google: 'Noto+Sans:wght@400;600;700', stack: `"Noto Sans", ${FALLBACK}` },
-  { id: 'lora', name: 'Lora (serif)', google: 'Lora:wght@400;600;700', stack: `"Lora", ${SERIF_FALLBACK}` }
+  { id: 'lora', name: 'Lora (serif)', google: 'Lora:wght@400;600;700', stack: `"Lora", ${SERIF_FALLBACK}` },
+  { id: 'poppins', name: 'Poppins', google: 'Poppins:wght@400;500;600;700', stack: `"Poppins", ${FALLBACK}` },
+  { id: 'nunito', name: 'Nunito', google: 'Nunito:wght@400;600;700', stack: `"Nunito", ${FALLBACK}` },
+  { id: 'montserrat', name: 'Montserrat', google: 'Montserrat:wght@400;500;600;700', stack: `"Montserrat", ${FALLBACK}` },
+  { id: 'lato', name: 'Lato', google: 'Lato:wght@400;700', stack: `"Lato", ${FALLBACK}` },
+  { id: 'fira-sans', name: 'Fira Sans', google: 'Fira+Sans:wght@400;500;600;700', stack: `"Fira Sans", ${FALLBACK}` },
+  { id: 'work-sans', name: 'Work Sans', google: 'Work+Sans:wght@400;500;600;700', stack: `"Work Sans", ${FALLBACK}` },
+  { id: 'ibm-plex', name: 'IBM Plex Sans', google: 'IBM+Plex+Sans:wght@400;500;600;700', stack: `"IBM Plex Sans", ${FALLBACK}` },
+  { id: 'merriweather', name: 'Merriweather (serif)', google: 'Merriweather:wght@400;700', stack: `"Merriweather", ${SERIF_FALLBACK}` },
+  { id: 'playfair', name: 'Playfair Display (serif)', google: 'Playfair+Display:wght@400;600;700', stack: `"Playfair Display", ${SERIF_FALLBACK}` },
+  { id: 'roboto-mono', name: 'Roboto Mono (fixed width)', google: 'Roboto+Mono:wght@400;500;700', stack: `"Roboto Mono", "Consolas", "Noto Sans Ethiopic", monospace` }
 ];
 
 const SIZES: Record<FontSize, string> = { small: '13px', normal: '', large: '16px', xlarge: '18px' };

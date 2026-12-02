@@ -5,11 +5,12 @@ import { ApiService } from '../core/api.service';
 import { errMsg } from '../core/util';
 import { LangToggleComponent } from '../shared/lang-toggle.component';
 import { TPipe } from '../core/t.pipe';
+import { PasswordFieldComponent } from '../shared/password-field.component';
 
 @Component({
   selector: 'app-register',
   standalone: true,
-  imports: [LangToggleComponent, TPipe, FormsModule, RouterLink],
+  imports: [LangToggleComponent, TPipe, FormsModule, RouterLink, PasswordFieldComponent],
   template: `
     <div class="auth-page">
       <div class="auth-card">
@@ -32,12 +33,12 @@ import { TPipe } from '../core/t.pipe';
           </div>
           <div class="field">
             <label for="p">{{ 'Password' | t }}</label>
-            <input id="p" type="password" autocomplete="new-password" [(ngModel)]="password">
-            <small class="muted">{{ 'At least 6 characters' | t }}</small>
+            <app-password-field [(value)]="password" [minLength]="6" [needMix]="false"></app-password-field>
           </div>
           <div class="field">
             <label for="c">{{ 'Repeat password' | t }}</label>
-            <input id="c" type="password" autocomplete="new-password" [(ngModel)]="confirm" (keyup.enter)="submit()">
+            <app-password-field [(value)]="confirm" [meter]="false" (enter)="submit()"></app-password-field>
+            @if (confirm && password !== confirm) { <small style="color:var(--red)">{{ 'The two passwords are not the same.' | t }}</small> }
           </div>
 
           @if (error()) { <div class="alert error">{{ error() | t }}</div> }

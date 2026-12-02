@@ -9,12 +9,13 @@ import { FdatePipe } from '../core/fdate.pipe';
 import { MoneyPipe } from '../core/money.pipe';
 import { ModalComponent } from '../shared/modal.component';
 import { PagerComponent } from '../shared/pager.component';
+import { PasswordFieldComponent } from '../shared/password-field.component';
 
 // Admin only. Every number comes from the sales records on the server (see EmployeesController).
 @Component({
   selector: 'app-employees',
   standalone: true,
-  imports: [TPipe, FdatePipe, MoneyPipe, FormsModule, ModalComponent, PagerComponent],
+  imports: [TPipe, FdatePipe, MoneyPipe, FormsModule, ModalComponent, PagerComponent, PasswordFieldComponent],
   template: `
     <div class="page-head">
       <h2>{{ 'Employees' | t }}</h2>
@@ -173,7 +174,7 @@ import { PagerComponent } from '../shared/pager.component';
           <div class="field"><label>{{ 'Username' | t }}</label><input type="text" autocomplete="off" [(ngModel)]="fUser"></div>
         }
         @if (f.mode !== 'edit') {
-          <div class="field"><label>{{ 'Password (8+ characters, letters and numbers)' | t }}</label><input type="text" autocomplete="off" [(ngModel)]="fPass"></div>
+          <div class="field"><label>{{ 'Password (8+ characters, letters and numbers)' | t }}</label><app-password-field [(value)]="fPass" autocomplete="off"></app-password-field></div>
           <p class="muted"><small>{{ 'Tell the employee this password. They can change it on My account.' | t }}</small></p>
         }
         <div class="modal-actions">

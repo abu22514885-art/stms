@@ -75,8 +75,8 @@ export class ShellComponent {
           { path: '/sales', label: 'Sales', icon: 'lucideReceiptText' },
           { path: '/loans', label: 'Loans', icon: 'lucideHandCoins' },
           { path: '/reports', label: 'Reports', icon: 'lucideChartNoAxesCombined' },
-          { path: '/finance', label: 'Finance', icon: 'lucideChartNoAxesCombined' },
-          { path: '/employees', label: 'Employees', icon: 'lucideUsers' },
+          { path: '/finance', label: 'Finance', icon: 'lucideLandmark' },
+          { path: '/employees', label: 'Employees', icon: 'lucideBriefcase' },
           { path: '/users', label: 'Users', icon: 'lucideUsers' },
           { path: '/settings', label: 'Settings', icon: 'lucideSettings' }
         ]

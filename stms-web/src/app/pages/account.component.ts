@@ -4,12 +4,13 @@ import { ApiService } from '../core/api.service';
 import { errMsg } from '../core/util';
 import { TPipe } from '../core/t.pipe';
 import { AppearanceComponent } from '../shared/appearance.component';
+import { PasswordFieldComponent } from '../shared/password-field.component';
 
 // Every signed-in user: change own username and password, choose theme and font.
 @Component({
   selector: 'app-account',
   standalone: true,
-  imports: [TPipe, FormsModule, AppearanceComponent],
+  imports: [TPipe, FormsModule, AppearanceComponent, PasswordFieldComponent],
   template: `
     <div class="page-head"><h2>{{ 'My account' | t }}</h2></div>
 
@@ -26,7 +27,7 @@ import { AppearanceComponent } from '../shared/appearance.component';
       @if (userOk()) { <div class="alert success">{{ userOk() | t }}</div> }
       <p class="muted">{{ 'Your sales and history stay linked to you. Only the login name changes.' | t }}</p>
       <div class="field"><label>{{ 'New username' | t }}</label><input type="text" autocomplete="username" [(ngModel)]="newUsername"></div>
-      <div class="field"><label>{{ 'Current password' | t }}</label><input type="password" autocomplete="current-password" [(ngModel)]="userPw"></div>
+      <div class="field"><label>{{ 'Current password' | t }}</label><app-password-field [(value)]="userPw" autocomplete="current-password" [meter]="false"></app-password-field></div>
       <button type="button" class="btn primary" [disabled]="busy()" (click)="saveUsername()">{{ 'Change username' | t }}</button>
     </div>
 
@@ -34,10 +35,13 @@ import { AppearanceComponent } from '../shared/appearance.component';
       <h3>{{ 'Change password' | t }}</h3>
       @if (pwError()) { <div class="alert error">{{ pwError() | t }}</div> }
       @if (pwOk()) { <div class="alert success">{{ pwOk() | t }}</div> }
-      <div class="field"><label>{{ 'Current password' | t }}</label><input type="password" autocomplete="current-password" [(ngModel)]="curPw"></div>
-      <div class="field"><label>{{ 'New password (8+ characters, letters and numbers)' | t }}</label><input type="password" autocomplete="new-password" [(ngModel)]="newPw"></div>
-      <div class="field"><label>{{ 'Repeat new password' | t }}</label><input type="password" autocomplete="new-password" [(ngModel)]="newPw2"></div>
-      <button type="button" class="btn primary" [disabled]="busy()" (click)="savePassword()">{{ 'Change password' | t }}</button>
+      <div class="field"><label>{{ 'Current password' | t }}</label><app-password-field [(value)]="curPw" autocomplete="current-password" [meter]="false"></app-password-field></div>
+      <div class="field"><label>{{ 'New password (8+ characters, letters and numbers)' | t }}</label><app-password-field #np [(value)]="newPw"></app-password-field></div>
+      <div class="field"><label>{{ 'Repeat new password' | t }}</label><app-password-field [(value)]="newPw2" [meter]="false"></app-password-field>
+        @if (newPw2 && newPw !== newPw2) { <small style="color:var(--red)">{{ 'The two new passwords are not the same.' | t }}</small> }
+        @if (newPw2 && newPw === newPw2) { <small style="color:var(--green)">{{ 'Passwords match.' | t }}</small> }
+      </div>
+      <button type="button" class="btn primary" [disabled]="busy() || !np.valid() || newPw !== newPw2" (click)="savePassword()">{{ 'Change password' | t }}</button>
     </div>
 
     <app-appearance></app-appearance>

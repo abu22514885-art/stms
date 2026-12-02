@@ -251,3 +251,13 @@ html[data-fs] textarea, html[data-fs] label, html[data-fs] p, html[data-fs] .btn
 .form-grid label, .modal-label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
 .form-grid input, .form-grid select { width: 100%; }
 .sub-tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+
+/* ---- spacing fixes (dashboard credit boxes, small labels) ---- */
+.card.mini { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; }
+.card.mini .kpi-label { font-size: 12px; font-weight: 600; line-height: 1.3; }
+.card.mini strong { font-size: 24px; line-height: 1.1; color: var(--text); font-variant-numeric: tabular-nums; }
+.kpi-value { line-height: 1.15; }
+.kpi-sub { line-height: 1.3; }
+.grid.four { gap: 12px; }
+.page-head, .card h3 { line-height: 1.3; }
+.card h3 { margin: 0 0 12px; }
